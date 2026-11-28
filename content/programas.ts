@@ -1,15 +1,6 @@
 import type { Txt } from "@/lib/i18n";
 
-export type ProgramaSlug =
-  | "piano-de-pelicula"
-  | "pianoffortissimo"
-  | "humor-us-piano"
-  | "mexican-piano"
-  | "american-piano"
-  | "don-quixotes-piano"
-  | "makropiano"
-  | "filosofia-y-musica"
-  | "piano-y-orquesta";
+export type ProgramaSlug = string;
 
 export type Programa = {
   slug: ProgramaSlug;
