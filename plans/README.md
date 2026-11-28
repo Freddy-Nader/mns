@@ -21,11 +21,11 @@ The CMS is Sanity (decided 2026-11-17, open to change later). Every Sanity-speci
 
 | Plan | Title | Priority | Effort | Depends on | Issue | Status |
 |------|-------|----------|--------|------------|-------|--------|
-| 001 | Sanity Studio in Spanish and ADR-0007 | P1 | M | none | #4, #6 | TODO |
-| 002 | Migrate current content to Sanity | P1 | S | 001 | #4 | TODO |
-| 003 | Site reads from Sanity, publish in under a minute | P1 | L | 001, 002 | #4, #6 | TODO |
-| 004 | YouTube sync every 12 hours, no API key | P2 | M | 003 | #5, #6 | TODO |
-| 005 | Spanish guide for Mauricio and operator runbook | P2 | S | 003, 004 | #4 | TODO |
+| 001 | Sanity Studio in Spanish and ADR-0007 | P1 | M | none | #4, #6 | DONE 2026-11-28 (merged in PR 13, operator steps finished) |
+| 002 | Migrate current content to Sanity | P1 | S | 001 | #4 | DONE 2026-11-28 (merged in PR 13, operator steps finished) |
+| 003 | Site reads from Sanity, publish in under a minute | P1 | L | 001, 002 | #4, #6 | DONE 2026-11-28 (merged in PR 13, operator steps finished) |
+| 004 | YouTube sync daily at 07:00 CDMX, no API key | P2 | M | 003 | #5, #6 | DONE 2026-11-28 (merged in PR 13, operator steps finished) |
+| 005 | Spanish guide for Mauricio and operator runbook | P2 | S | 003, 004 | #4 | DONE 2026-11-28 (merged in PR 13, operator steps finished) |
 | 006 | QA polish pass, findings only | P2 | M | 003 | #3 | TODO |
 | 007 | Social post drafts by email (future, design and spike) | P3 | M | 003 | #7 | TODO |
 | 008 | Behind-the-scenes workflow (future, process) | P3 | S | 007 (optional part) | #8 | TODO |
@@ -41,6 +41,8 @@ Status values are TODO, IN PROGRESS, DONE, BLOCKED (with a one-line reason) and 
 - Issue #6 (score to video link) has no plan of its own. 001 models it as one reference, 003 derives the reverse link, and 004 makes synced videos pickable.
 - 006 waits for 003 because 003 touches every component that shows data.
 
+Plans 001 to 005 ship together in https://github.com/Freddy-Nader/mns/pull/13 (branch claude/cms-005-guide).
+
 ## Operator steps these plans cannot do
 
 1. Create the Sanity project at https://www.sanity.io/manage with a public dataset named `production`, and give the executor the project ID (before 001 step 5).
@@ -52,7 +54,7 @@ Status values are TODO, IN PROGRESS, DONE, BLOCKED (with a one-line reason) and 
 ## Findings considered and rejected
 
 - **Keystatic**: no release since December 2025 and an open report of a blank admin on Next 16 with Turbopack. Revisit only if Sanity is dropped.
-- **Vercel Cron for the video sync**: the Hobby plan runs crons once a day, but issue #5 asked for a short delay, so the sync runs every 12 hours. GitHub Actions is used instead.
+- **Vercel Cron for the video sync**: on 2026-11-27 Freddy set the sync to once a day at 07:00 CDMX, which Vercel Hobby cron could also do. GitHub Actions stays because the script needs no API route in the site and the write token stays in GitHub secrets.
 - **YouTube Data API**: needs a key. The long-form RSS feed (`UULF` playlist) is enough for the latest uploads and excludes Shorts.
 - **Embedding the Studio at `/studio` in the Next app**: it would add Sanity's bundle to the site build for no gain over the hosted `*.sanity.studio`.
 - **Storing social drafts or raw media in Sanity**: the free plan's dataset is public.
