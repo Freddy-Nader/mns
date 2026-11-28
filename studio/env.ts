@@ -1,2 +1,2 @@
-export const projectId = "REPLACE_PROJECT_ID"; // public, not a secret
+export const projectId = "8s0y5flb"; // public, not a secret
 export const dataset = "production";
