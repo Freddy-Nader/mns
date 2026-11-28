@@ -16,7 +16,8 @@ npm run lint
 
 | Path | What |
 |---|---|
-| `content/` | Everything the page says that is data: dates, programmes, press quotes, scores, videos, contact. Edit here, not in components. |
+| `content/` | The **types** of the data (dates, programmes, press quotes, scores, videos), plus fixed copy (`bio.ts`, `site.ts`). The data itself is edited in Sanity Studio, and `lib/cms/` fetches and maps it. |
+| `lib/cms/` | The only place that knows Sanity's shapes. `index.ts` runs the query, `map.ts` turns it into the types in `content/` (tested in `tests/`). |
 | `lib/dictionaries/` | Interface copy and enums, Spanish and English. `en.ts` must have every key of `es.ts` — the build fails otherwise. |
 | `components/` | One component per section, each with its CSS Module. Sections that are pages take `as="h1"`. |
 | `app/[lang]/*/page.tsx` | One route per task page. The list of pages is `lib/routes.ts`; rewrites and the sitemap read it. |
@@ -28,16 +29,20 @@ npm run lint
 | `docs/content/` | Where every claim on the page comes from. |
 | `site/` | The hand-built v1, kept as the record of what was approved. |
 
-## Adding a date
+## Editing content
 
-Append to `content/fechas.ts`. Dates, times, venues and prices are language-neutral, so a new date needs no translation. Use one of the four `acceso` states; if the access is unknown, use `por-confirmar` — never an invented price. Past dates can stay: the page filters by today's date and re-renders hourly.
+Dates, scores, videos, programmes and press quotes are edited in Sanity Studio at <studio URL>. A publish reaches the live site within a minute, through a Sanity webhook that calls `POST /api/revalidate`. Past dates drop off "próximas" by themselves, because the pages re-render hourly.
+
+`SANITY_REVALIDATE_SECRET` must be set in the Vercel project env and sent as the `x-revalidate-secret` header by the Sanity webhook. Its value is never written in the repo.
+
+What stays in code: the interface copy in `lib/dictionaries/`, the bio and contact details in `content/bio.ts` and `content/site.ts`, and the poster colour of each programme (`TONOS` in `lib/cms/map.ts`).
 
 ## CI
 
-`.github/workflows/ci.yml` runs lint, types and build on every push to `master` and every PR. Same steps locally:
+`.github/workflows/ci.yml` runs lint, tests, types and build on every push to `master` and every PR. Same steps locally:
 
 ```sh
-npm run lint && npx next typegen && npx tsc --noEmit && npm run build
+npm run lint && npm test && npx next typegen && npx tsc --noEmit && npm run build
 ```
 
 `next typegen` must run before `tsc`: `next-env.d.ts` and the route types are generated, not committed.
