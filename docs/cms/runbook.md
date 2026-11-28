@@ -2,7 +2,7 @@
 
 This is for the operator. Mauricio's own guide is in Spanish at docs/cms/guia-mauricio.md.
 
-The Sanity project is "mns", project ID 8s0y5flb (public, not a secret), dataset `production`. The Studio lives in `studio/` and is at <studio URL>.
+The Sanity project is "mns", project ID 8s0y5flb (public, not a secret), dataset `production`. The Studio lives in `studio/` and is at https://mns.sanity.studio/.
 
 ## Deploy the Studio
 

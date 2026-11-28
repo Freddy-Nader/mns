@@ -4,7 +4,7 @@ Esta guía es para ti, Mauricio. Con el Studio cambias las fechas, las partitura
 
 ## Entrar
 
-Abre <URL del Studio> e inicia sesión con Google, usando tu Gmail. Te conviene agregarlo a la pantalla de inicio de tu teléfono, así lo abres como una app.
+Abre https://mns.sanity.studio/ e inicia sesión con Google, usando tu Gmail. Te conviene agregarlo a la pantalla de inicio de tu teléfono, así lo abres como una app.
 
 ## Agregar una fecha
 
@@ -38,6 +38,6 @@ El diseño, los textos de las páginas, la biografía y los datos de contacto no
 
 ## Si algo sale mal
 
-Cada documento guarda su historial, así que puedes volver a una versión anterior desde el menú de los tres puntos. Si no sabes qué pasó, escribe a <contacto de Freddy>.
+Cada documento guarda su historial, así que puedes volver a una versión anterior desde el menú de los tres puntos. Si no sabes qué pasó, escribe a Freddy (alfredonaderz@gmail.com).
 
 Recuerda que el Studio guarda borradores solos, pero nada cambia en el sitio hasta que pulsas **Publicar**. Después de publicar, el sitio se actualiza en menos de un minuto.
