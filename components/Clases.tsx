@@ -1,4 +1,5 @@
 import { mailtoLink, site, whatsappLink } from "@/content/site";
+import { getContent } from "@/lib/cms";
 import { getDictionary, tx } from "@/lib/dictionaries";
 import { groupByMonth, shortDate, upcoming } from "@/lib/fechas";
 import type { Locale } from "@/lib/i18n";
@@ -11,10 +12,11 @@ import styles from "./Clases.module.css";
  * generic form. WhatsApp for lessons: it is how Mexico buys services, and he
  * already publishes a mobile number for "informes e inscripciones".
  */
-export function Clases({ lang, as: H = "h2" }: { lang: Locale; as?: "h1" | "h2" }) {
+export async function Clases({ lang, as: H = "h2" }: { lang: Locale; as?: "h1" | "h2" }) {
+  const content = await getContent();
   const d = getDictionary(lang);
   const c = d.clases;
-  const teaching = upcoming().filter((f) => f.tipo === "masterclass" || f.tipo === "curso");
+  const teaching = upcoming(content.fechas).filter((f) => f.tipo === "masterclass" || f.tipo === "curso");
   const masterclass = teaching.find((f) => f.tipo === "masterclass");
 
   return (

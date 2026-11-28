@@ -2,7 +2,7 @@ import Image from "next/image";
 import bioA from "@/public/img/bio1.jpg";
 import bioB from "@/public/img/bio2.jpg";
 import { datos, trayectoria } from "@/content/bio";
-import { citasBio } from "@/content/prensa";
+import { getContent } from "@/lib/cms";
 import { mailtoLink, site } from "@/content/site";
 import { getDictionary, tx } from "@/lib/dictionaries";
 import { href, type Locale } from "@/lib/i18n";
@@ -15,7 +15,8 @@ import styles from "./Biografia.module.css";
  * the journalist who needs citable facts. Narrative first, then a fact sheet
  * to scan, then the press. Sources: docs/content/bio.md and prensa.md.
  */
-export function Biografia({ lang }: { lang: Locale }) {
+export async function Biografia({ lang }: { lang: Locale }) {
+  const { citasBio } = await getContent();
   const d = getDictionary(lang);
   const b = d.bioPage;
   return (

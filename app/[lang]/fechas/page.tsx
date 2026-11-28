@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Listing } from "@/components/Listing";
 import { getDictionary } from "@/lib/dictionaries";
+import { getContent } from "@/lib/cms";
 import { groupByMonth, upcoming } from "@/lib/fechas";
 import { hasLocale, href } from "@/lib/i18n";
 import { eventsLd, ldJson } from "@/lib/structured-data";
@@ -36,7 +37,8 @@ export default async function FechasPage({ params }: PageProps<"/[lang]/fechas">
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const d = getDictionary(lang).fechas;
-  const fechas = upcoming();
+  const { fechas: todas } = await getContent();
+  const fechas = upcoming(todas);
 
   return (
     <>
