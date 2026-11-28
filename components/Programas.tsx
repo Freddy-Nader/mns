@@ -1,4 +1,5 @@
-import { programaDestacado, programas, type Programa } from "@/content/programas";
+import type { Programa } from "@/content/programas";
+import { getContent } from "@/lib/cms";
 import { mailtoLink, site } from "@/content/site";
 import { fill, getDictionary, tx } from "@/lib/dictionaries";
 import { datesInYear, shortDate, today, upcoming } from "@/lib/fechas";
@@ -11,13 +12,14 @@ import styles from "./Programas.module.css";
  * actually buys, until now buried under "Repertory". Treated as a poster
  * wall, after the ETA Hoffmann Theater's season grid.
  */
-export function Programas({ lang, as: H = "h2" }: { lang: Locale; as?: "h1" | "h2" }) {
+export async function Programas({ lang, as: H = "h2" }: { lang: Locale; as?: "h1" | "h2" }) {
+  const { programas, programaDestacado, fechas } = await getContent();
   const d = getDictionary(lang);
   const p = d.programas;
   const featured = programas.find((x) => x.slug === programaDestacado)!;
   const rest = programas.filter((x) => x !== featured);
   const year = today().slice(0, 4);
-  const next = upcoming()
+  const next = upcoming(fechas)
     .filter((f) => f.programa === featured.slug)
     .slice(0, 3);
   const request = (x: Programa) => {
@@ -35,7 +37,7 @@ export function Programas({ lang, as: H = "h2" }: { lang: Locale; as?: "h1" | "h
 
         <div className={styles.wall}>
           <article className={`${styles.poster} ${styles.featured} ${styles.ink} on-dark`}>
-            <p className="label">{fill(p.featured, { n: datesInYear(featured.slug, year), year })}</p>
+            <p className="label">{fill(p.featured, { n: datesInYear(fechas, featured.slug, year), year })}</p>
             <h3 className={styles.featuredName}>{tx(featured.nombre, lang)}</h3>
             {featured.subtitulo && <p className={styles.sub}>{tx(featured.subtitulo, lang)}</p>}
             <p className={styles.desc}>{featured.descripcion[lang]}</p>

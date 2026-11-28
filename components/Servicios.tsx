@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { partiturasEnTienda, precioMinimoTienda } from "@/content/partituras";
-import { programas } from "@/content/programas";
+import { getContent } from "@/lib/cms";
 import { fill, formatMXN, getDictionary, tx } from "@/lib/dictionaries";
 import { shortDate, upcoming } from "@/lib/fechas";
 import { href, type Locale } from "@/lib/i18n";
@@ -12,12 +11,13 @@ import styles from "./Servicios.module.css";
  * this is the visible navigation (docs/design/information-architecture.md).
  * The booking door is the solid one: solid means a transaction lives there.
  */
-export function Servicios({ lang }: { lang: Locale }) {
+export async function Servicios({ lang }: { lang: Locale }) {
+  const c = await getContent();
   const s = getDictionary(lang).servicios;
-  const all = upcoming();
+  const all = upcoming(c.fechas);
   const next = all[0];
   const masterclass = all.find((f) => f.tipo === "masterclass");
-  const named = programas.filter((x) => x.formato !== "orquesta").length;
+  const named = c.programas.filter((x) => x.formato !== "orquesta").length;
 
   return (
     <section id="servicios" className={`${styles.servicios} wrap`} aria-labelledby="servicios-title">
@@ -69,7 +69,7 @@ export function Servicios({ lang }: { lang: Locale }) {
           title={s.partituras.title}
           cta={s.partituras.cta}
         >
-          {fill(s.partituras.text, { n: partiturasEnTienda, min: formatMXN(precioMinimoTienda) })}
+          {fill(s.partituras.text, { n: c.partiturasEnTienda, min: formatMXN(c.precioMinimoTienda) })}
         </Door>
 
         <Door href={href(lang, "/encargos")} label={s.encargos.label} title={s.encargos.title} cta={s.encargos.cta}>

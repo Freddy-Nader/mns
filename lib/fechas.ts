@@ -1,4 +1,4 @@
-import { fechas as todas, type Fecha } from "@/content/fechas";
+import type { Fecha } from "@/content/fechas";
 import { getDictionary } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
 
@@ -11,7 +11,7 @@ export function today(now = new Date()): string {
 
 const byDate = (a: Fecha, b: Fecha) => `${a.dia}${a.hora ?? ""}`.localeCompare(`${b.dia}${b.hora ?? ""}`);
 
-export function upcoming(from = today(), list: Fecha[] = todas): Fecha[] {
+export function upcoming(list: Fecha[], from = today()): Fecha[] {
   return list.filter((f) => f.dia >= from).sort(byDate);
 }
 
@@ -66,8 +66,8 @@ export function shortDate(dia: string, lang: Locale): string {
 }
 
 /** How many dates a programme has in the given calendar year. */
-export function datesInYear(programa: string, year: string): number {
-  return todas.filter((f) => f.programa === programa && f.dia.startsWith(year)).length;
+export function datesInYear(list: Fecha[], programa: string, year: string): number {
+  return list.filter((f) => f.programa === programa && f.dia.startsWith(year)).length;
 }
 
 export function mapsUrl(f: Fecha): string | undefined {

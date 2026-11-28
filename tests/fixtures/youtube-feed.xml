@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?playlist_id=UULFPY5xH8UoEEBYF_I086LnpA"/>
+ <id>yt:playlist:UULFPY5xH8UoEEBYF_I086LnpA</id>
+ <yt:playlistId>UULFPY5xH8UoEEBYF_I086LnpA</yt:playlistId>
+ <yt:channelId>UCPY5xH8UoEEBYF_I086LnpA</yt:channelId>
+ <title>Videos</title>
+ <author>
+  <name>Mauricio Nader</name>
+  <uri>https://www.youtube.com/channel/UCPY5xH8UoEEBYF_I086LnpA</uri>
+ </author>
+ <published>2021-10-13T07:10:08+00:00</published>
+ <entry>
+  <id>yt:video:S68CsGAk7U8</id>
+  <yt:videoId>S68CsGAk7U8</yt:videoId>
+  <yt:channelId>UCPY5xH8UoEEBYF_I086LnpA</yt:channelId>
+  <title>BOGHOS GEALIAN &quot;Danse&quot;. MAURICIO NÁDER piano</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=S68CsGAk7U8"/>
+  <author>
+   <name>Mauricio Nader</name>
+   <uri>https://www.youtube.com/channel/UCPY5xH8UoEEBYF_I086LnpA</uri>
+  </author>
+  <published>2021-06-10T00:39:40+00:00</published>
+  <updated>2026-10-04T11:46:41+00:00</updated>
+  <media:group>
+   <media:title>BOGHOS GEALIAN &quot;Danse&quot;. MAURICIO NÁDER piano</media:title>
+   <media:content url="https://www.youtube.com/v/S68CsGAk7U8?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/S68CsGAk7U8/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:starRating count="16" average="5.00" min="1" max="5"/>
+    <media:statistics views="333"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:f2w2-KcHlNE</id>
+  <yt:videoId>f2w2-KcHlNE</yt:videoId>
+  <yt:channelId>UCPY5xH8UoEEBYF_I086LnpA</yt:channelId>
+  <title>ARNO BABADJANIAN &quot;Humoreske&quot;. MAURICIO NADER, piano</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=f2w2-KcHlNE"/>
+  <author>
+   <name>Mauricio Nader</name>
+   <uri>https://www.youtube.com/channel/UCPY5xH8UoEEBYF_I086LnpA</uri>
+  </author>
+  <published>2021-06-02T21:43:11+00:00</published>
+  <updated>2026-10-04T17:34:45+00:00</updated>
+  <media:group>
+   <media:title>ARNO BABADJANIAN &quot;Humoreske&quot;. MAURICIO NADER, piano</media:title>
+   <media:content url="https://www.youtube.com/v/f2w2-KcHlNE?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i3.ytimg.com/vi/f2w2-KcHlNE/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:starRating count="23" average="5.00" min="1" max="5"/>
+    <media:statistics views="409"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:gVCOTa7CxgE</id>
+  <yt:videoId>gVCOTa7CxgE</yt:videoId>
+  <yt:channelId>UCPY5xH8UoEEBYF_I086LnpA</yt:channelId>
+  <title>MAURICIO NADER &amp; friends. &quot;Rachmaninov in Salzburg&quot; (Collage on a theme by Mozart - 2020/Revised 2021)</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=gVCOTa7CxgE"/>
+  <author>
+   <name>Mauricio Nader</name>
+   <uri>https://www.youtube.com/channel/UCPY5xH8UoEEBYF_I086LnpA</uri>
+  </author>
+  <published>2021-05-28T21:14:59+00:00</published>
+  <updated>2026-10-04T18:42:59+00:00</updated>
+  <media:group>
+   <media:title>MAURICIO NADER &amp; friends. &quot;Rachmaninov in Salzburg&quot; (Collage on a theme by Mozart - 2020/Revised 2021)</media:title>
+   <media:content url="https://www.youtube.com/v/gVCOTa7CxgE?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/gVCOTa7CxgE/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Original Music collage.</media:description>
+   <media:community>
+    <media:starRating count="36" average="5.00" min="1" max="5"/>
+    <media:statistics views="680"/>
+   </media:community>
+  </media:group>
+ </entry>
+</feed>

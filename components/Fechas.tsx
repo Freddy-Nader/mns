@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getContent } from "@/lib/cms";
 import { fill, getDictionary } from "@/lib/dictionaries";
 import { groupByMonth, upcoming } from "@/lib/fechas";
 import { href, type Locale } from "@/lib/i18n";
@@ -8,9 +9,10 @@ import styles from "./Fechas.module.css";
 /** How many dates the landing page shows; /fechas has the rest. */
 const RESUMEN = 4;
 
-export function Fechas({ lang }: { lang: Locale }) {
+export async function Fechas({ lang }: { lang: Locale }) {
+  const c = await getContent();
   const d = getDictionary(lang).fechas;
-  const all = upcoming();
+  const all = upcoming(c.fechas);
   const fechas = all.slice(0, RESUMEN);
   return (
     <section id="fechas" className="section wrap">
