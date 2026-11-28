@@ -31,7 +31,7 @@ npm run lint
 
 ## Editing content
 
-Dates, scores, videos, programmes and press quotes are edited in Sanity Studio at <studio URL>. A publish reaches the live site within a minute, through a Sanity webhook that calls `POST /api/revalidate`. Past dates drop off "próximas" by themselves, because the pages re-render hourly.
+Dates, scores, videos, programmes and press quotes are edited in Sanity Studio at https://mns.sanity.studio/. A publish reaches the live site within a minute, through a Sanity webhook that calls `POST /api/revalidate`. Past dates drop off "próximas" by themselves, because the pages re-render hourly.
 
 `SANITY_REVALIDATE_SECRET` must be set in the Vercel project env and sent as the `x-revalidate-secret` header by the Sanity webhook. Its value is never written in the repo.
 
