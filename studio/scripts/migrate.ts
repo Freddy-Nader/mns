@@ -1,3 +1,4 @@
+// Ran once on 2026-11-27 and no longer runs, because the data left content/ in plan 003.
 // One-time migration of content/*.ts into the Sanity dataset (plan 002).
 // Fixed _ids make every run a createOrReplace, so reruns do not duplicate.
 // WARNING: a rerun overwrites edits made in the Studio. Never rerun it once
