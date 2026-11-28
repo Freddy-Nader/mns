@@ -35,6 +35,10 @@ Dates, scores, videos, programmes and press quotes are edited in Sanity Studio a
 
 `SANITY_REVALIDATE_SECRET` must be set in the Vercel project env and sent as the `x-revalidate-secret` header by the Sanity webhook. Its value is never written in the repo.
 
+Guide for Mauricio (Spanish): [docs/cms/guia-mauricio.md](./docs/cms/guia-mauricio.md).
+
+Operator runbook: [docs/cms/runbook.md](./docs/cms/runbook.md).
+
 What stays in code: the interface copy in `lib/dictionaries/`, the bio and contact details in `content/bio.ts` and `content/site.ts`, and the poster colour of each programme (`TONOS` in `lib/cms/map.ts`).
 
 ## CI
