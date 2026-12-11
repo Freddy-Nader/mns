@@ -28,8 +28,8 @@ The CMS is Sanity (decided 2026-11-17, open to change later). Every Sanity-speci
 | 005 | Spanish guide for Mauricio and operator runbook | P2 | S | 003, 004 | #4 | DONE 2026-11-28 (merged in PR 13, operator steps finished) |
 | 006 | QA polish pass, findings only | P2 | M | 003 | #3 | TODO |
 | 007 | Social post drafts by email (future, design and spike) | P3 | M | 003 | #7 | TODO |
-| 008 | Behind-the-scenes workflow (future, process) | P3 | S | 007 (optional part) | #8 | TODO |
-| 009 | Video editing workflow and templates (future, research) | P3 | M | none | #9 | TODO |
+| 008 | Behind-the-scenes workflow (future, process) | P3 | S | 007 (optional part) | #8 | IN PROGRESS (proposal in docs/content/instagram.md, waits on Mauricio) |
+| 009 | Video editing workflow and templates (future, research) | P3 | M | none | #9 | IN PROGRESS (templates in docs/content/video.md, waits on Mauricio) |
 
 Status values are TODO, IN PROGRESS, DONE, BLOCKED (with a one-line reason) and REJECTED (with a one-line rationale).
 
