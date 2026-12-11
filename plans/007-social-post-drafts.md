@@ -15,6 +15,7 @@
 - **Category**: direction
 - **Planned at**: commit `4576c4b`, 2026-11-17
 - **Issue**: https://github.com/Freddy-Nader/mns/issues/7
+- **Decided 2026-12-11 (operator)**: the drafts go to a self-hosted Postiz on the M1 as drafts, written from templates in Mauricio's own style, for Facebook, Instagram, LinkedIn, X and YouTube. No Claude API and no Resend, so no paid service. Spanish by default, English for venues abroad. This replaces the Design section below. Built in branch `feat/social-drafts`, runbook in `docs/social/postiz.md`.
 
 ## Why this matters
 

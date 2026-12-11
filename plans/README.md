@@ -27,7 +27,7 @@ The CMS is Sanity (decided 2026-11-17, open to change later). Every Sanity-speci
 | 004 | YouTube sync daily at 07:00 CDMX, no API key | P2 | M | 003 | #5, #6 | DONE 2026-11-28 (merged in PR 13, operator steps finished) |
 | 005 | Spanish guide for Mauricio and operator runbook | P2 | S | 003, 004 | #4 | DONE 2026-11-28 (merged in PR 13, operator steps finished) |
 | 006 | QA polish pass, findings only | P2 | M | 003 | #3 | TODO |
-| 007 | Social post drafts by email (future, design and spike) | P3 | M | 003 | #7 | TODO |
+| 007 | Social post drafts in Postiz (was: by email) | P3 | M | 003 | #7 | IN PROGRESS (branch feat/social-drafts, waits on the Postiz install) |
 | 008 | Behind-the-scenes workflow (future, process) | P3 | S | 007 (optional part) | #8 | TODO |
 | 009 | Video editing workflow and templates (future, research) | P3 | M | none | #9 | TODO |
 
