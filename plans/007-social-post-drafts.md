@@ -16,6 +16,7 @@
 - **Planned at**: commit `4576c4b`, 2026-11-17
 - **Issue**: https://github.com/Freddy-Nader/mns/issues/7
 - **Decided 2026-12-11 (operator)**: the drafts go to a self-hosted Postiz on the M1 as drafts, written from templates in Mauricio's own style, for Facebook, Instagram, LinkedIn, X and YouTube. No Claude API and no Resend, so no paid service. Spanish by default, English for venues abroad. This replaces the Design section below. Built in branch `feat/social-drafts`, runbook in `docs/social/postiz.md`.
+- **Decided 2026-12-12 (operator)**: Postiz is not tied to the M1. It runs from one Compose file and one `.env` on any Docker host, behind a Cloudflare tunnel at a fixed address, so it can start elsewhere and move to the M1 once Dash is ready. The site depends only on `POSTIZ_API_URL` and `POSTIZ_API_KEY`.
 
 ## Why this matters
 

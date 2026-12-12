@@ -1,6 +1,9 @@
 # Postiz for Mauricio's social drafts, trimmed from the upstream file at
 # https://github.com/gitroomhq/postiz-app/blob/main/docker-compose.yaml (v1.47.0).
 # Every value lives in .env next to this file (copy .env.example). Setup: docs/social/postiz.md.
+# Nothing here is tied to one machine, so the same folder runs on the M1, a VPS or any Docker host.
+name: postiz
+
 services:
   postiz:
     image: ghcr.io/gitroomhq/postiz-app:v1.47.0
@@ -20,13 +23,26 @@ services:
     volumes:
       - postiz-config:/config/
       - postiz-uploads:/uploads/
-    # Only this machine can reach it. Tailscale Funnel publishes it (see the docs).
+    # Only this machine can reach the port. The public address comes from the tunnel below.
     ports:
       - 127.0.0.1:4007:5000
     networks: [postiz-network, temporal-network]
     depends_on:
       postiz-postgres: { condition: service_healthy }
       postiz-redis: { condition: service_healthy }
+
+  # Publishes Postiz at its public address through a Cloudflare tunnel. It only makes
+  # outgoing connections, so the host needs no open port, and the address follows the
+  # token in .env to whichever host runs this file.
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    container_name: postiz-cloudflared
+    restart: always
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    networks: [postiz-network]
+    depends_on: [postiz]
 
   postiz-postgres:
     image: postgres:17-alpine

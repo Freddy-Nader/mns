@@ -1,56 +1,81 @@
 # Social drafts with Postiz
 
-When Mauricio publishes a new date in the Studio, the site writes one ready-to-edit post per network and puts it in Postiz as a draft. Postiz is a free, open-source social scheduler that runs on the M1 home server. Nothing is posted by itself, because Mauricio opens Postiz, edits each draft, attaches a picture and posts it.
+When Mauricio publishes a new date in the Studio, the site writes one ready-to-edit post per network and puts it in Postiz as a draft. Postiz is a free, open-source social scheduler. Nothing is posted by itself, because Mauricio opens Postiz, edits each draft, attaches a picture and posts it.
 
 The pieces are these.
 
 - `lib/social/drafts.ts` writes the text, in Spanish for Mexico and in English when the venue is abroad, in his own style (emoji lines for date, time, venue and tickets, then his hashtags).
 - `lib/social/postiz.ts` sends it to Postiz's public API as type `draft`, one per connected channel.
 - `app/api/social-drafts/route.ts` is the Sanity webhook that ties the two together.
-- `infra/postiz/` holds the Docker setup for the server.
+- `infra/postiz/` holds everything Postiz needs to run, as one Docker Compose file and one `.env`.
 
 Networks covered are Facebook, Instagram, LinkedIn, X and YouTube. Postiz only makes a draft for the channels that are connected in it.
 
+## How it stays movable
+
+Postiz is not tied to one machine. It runs the same on the M1 later, on a rented server now, or on any other host with Docker, and moving it later is a copy of three files.
+
+- **One folder.** `infra/postiz/docker-compose.yml` and its `.env` are the whole setup. No step installs anything on the host except Docker.
+- **One address that never changes.** Postiz lives at a fixed name such as `https://postiz.alfredonader.com`. A Cloudflare tunnel, which runs inside the same Compose file, connects that name to whichever host runs it. The tunnel only makes outgoing connections, so the host needs no open port and no fixed IP, and a home machine works as well as a server.
+- **One link to the site.** The site only knows `POSTIZ_API_URL` and `POSTIZ_API_KEY` in Vercel. Because the address stays the same, a move changes nothing in Vercel, in the Sanity webhook or in the networks' developer apps.
+- **Two pieces of data.** Mauricio's account, channels and drafts live in the Postgres database, and his pictures live in the uploads volume. Those two are what a move copies.
+
+In the rest of this file, `POSTIZ_ADDRESS` means that fixed address, with no slash at the end. The examples use `https://postiz.alfredonader.com`, because alfredonader.com is already meant for subdomains like this one. Pick it once, because every network's developer app stores it.
+
+## Where to run it
+
+Postiz needs at least 2 CPUs, 2 GB of memory and 20 GB of disk, and recommends 4 CPUs and 8 GB (https://docs.postiz.com/installation/system-requirements). Elasticsearch and Temporal use most of that memory, so 4 GB is the realistic floor. The image runs on Intel and on ARM.
+
+| Host | Cost | Fit |
+| --- | --- | --- |
+| The M1, later | Free | Waits for the Dash plan for the M1. Moving there later is the "Move to another host" section below. |
+| Oracle Cloud Always Free, ARM | Free | 2 CPUs and 12 GB of memory with 200 GB of disk, which is more than enough (https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm). Sign-up needs a credit card to check identity, and free ARM capacity is sometimes sold out in a region. |
+| Hetzner Cloud CX33 or CAX21 | About 9 to 11 euros a month | 4 CPUs and 8 GB. The plan page showed every plan as unavailable on 2026-12-11, so check https://www.hetzner.com/cloud/cost-optimized first. |
+| Railway | Paid by use | It has a Postiz template with Temporal, but it does not use this Compose file, so it does not move the same way. |
+
+Any of these runs the steps below without changes.
+
 ## Setup, in order
 
-Freddy does every step below by hand. They are written so each one can be followed without guessing. Allow about two hours, most of it in the developer sites of each network. Mauricio has to be next to you for the network sign-ins, because Postiz signs in to his accounts, not yours.
+Freddy does every step below by hand. Allow about two hours, most of it in the developer sites of each network. Mauricio has to be next to you for the network sign-ins, because Postiz signs in to his accounts, not yours.
 
-Run every command on the M4 unless the step says "on the M1". To get a shell on the M1, run `ssh m1` from the M4.
+"The host" means the machine that runs Postiz. Run the host commands in a shell on it, for example over `ssh`.
 
-### Pick how the internet reaches Postiz
+### Get a host with Docker
 
-Vercel and the networks' sign-in pages must reach Postiz over https, so Postiz needs a public address. There are two ways. Pick one before you start, because the address goes into almost every later step. In the rest of this file, `POSTIZ_ADDRESS` means that address, with no slash at the end.
-
-- **Cloudflare Tunnel on a subdomain of alfredonader.com (recommended).** It fits the M1 plan in the kb, where public things leave the M1 only through a Cloudflare tunnel and Tailscale stays private. It needs alfredonader.com to use Cloudflare for DNS. `POSTIZ_ADDRESS` becomes `https://postiz.alfredonader.com`.
-- **Tailscale Funnel.** It needs no domain, but it makes the M1 itself public on the internet, which the M1 hardening plan avoids. `POSTIZ_ADDRESS` becomes the `https://m1.<your-tailnet>.ts.net` address that Funnel prints.
-
-### Install Docker on the M1
-
-Skip this if `docker version` already works on the M1.
-
-1. Open Screen Sharing to the M1 from the M4 with `open vnc://m1` and sign in as `m1`.
-2. In the Terminal of that Screen Sharing window, install OrbStack, which runs Docker and is lighter than Docker Desktop.
+1. Get the host from the "Where to run it" table and open a shell on it.
+2. Check if Docker is there.
 
    ```sh
-   brew install --cask orbstack
-   open -a OrbStack
+   docker compose version
    ```
 
-3. In the OrbStack window, accept the prompts until it shows "Running". In OrbStack's Settings, turn on "Start at login".
-4. Check it from the M4.
+3. If that fails, install Docker. On a Linux server run this.
 
    ```sh
-   ssh m1 'docker version'
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo usermod -aG docker "$USER"
    ```
 
-   You should see a "Server" block. OrbStack starts only after `m1` logs in, so after a reboot of the M1 you must log in once through Screen Sharing before Postiz comes back.
+   Then log out and back in. On a Mac, install OrbStack instead with `brew install --cask orbstack`, open it once with `open -a OrbStack`, and turn on "Start at login" in its Settings.
 
-### Get the files onto the M1 and make the secrets
+4. Run `docker compose version` again. It prints a version number.
 
-1. On the M1, clone the repo and create the settings file.
+### Make the tunnel
+
+1. Open https://dash.cloudflare.com and check that alfredonader.com is listed with status Active. If it is missing, press Add a domain, and change the nameservers at Spaceship to the two Cloudflare shows. Wait until Cloudflare says Active.
+2. Open https://one.dash.cloudflare.com, then Networks, then Tunnels, then Create a tunnel.
+3. Pick Cloudflared, name it `postiz`, and press Save tunnel.
+4. Under "Choose your environment" pick Docker. The page shows a command that ends in a long token after `--token`. Copy only that token and keep it. Do not run the command.
+5. Press Next. Under Public hostnames fill Subdomain `postiz`, Domain `alfredonader.com`, Type `HTTP`, URL `postiz:5000`. Press Save tunnel.
+
+The tunnel shows as Down until Postiz starts in the next steps.
+
+### Get the files onto the host and fill in the settings
+
+1. On the host, clone the repo and create the settings file.
 
    ```sh
-   ssh m1
    git clone https://github.com/Freddy-Nader/mns.git ~/mns
    cd ~/mns
    git checkout feat/social-drafts
@@ -60,59 +85,30 @@ Skip this if `docker version` already works on the M1.
 
    Once PR 18 is merged, use `git checkout master` instead.
 
-2. Make two random secrets. Run this twice on the M1 and keep both outputs for the next step.
+2. Make two random secrets. Run this twice and keep both outputs.
 
    ```sh
    openssl rand -hex 32
    ```
 
-3. Open the settings file on the M1 with `nano .env` and change these lines. Save with Control+O, Enter, then leave with Control+X.
+3. Open the settings file with `nano .env` and change these lines. Save with Control+O, Enter, then leave with Control+X.
 
    ```
    MAIN_URL=POSTIZ_ADDRESS
    FRONTEND_URL=POSTIZ_ADDRESS
    NEXT_PUBLIC_BACKEND_URL=POSTIZ_ADDRESS/api
+   TUNNEL_TOKEN=<the token from the tunnel>
    JWT_SECRET=<first secret>
    POSTGRES_PASSWORD=<second secret>
    ```
 
    Write the real address in place of `POSTIZ_ADDRESS`, for example `https://postiz.alfredonader.com` and `https://postiz.alfredonader.com/api`.
 
-### Make Postiz reachable
-
-Do only the option you picked.
-
-**Cloudflare Tunnel**
-
-1. Open https://dash.cloudflare.com and check that alfredonader.com is listed under your account with status Active. If it is missing, add it first with Add a domain, and change the nameservers at Spaceship to the two Cloudflare shows. Wait until Cloudflare says Active.
-2. Open https://one.dash.cloudflare.com, then Networks, then Tunnels, then Create a tunnel.
-3. Pick Cloudflared, name it `postiz`, and press Save tunnel.
-4. Under "Choose your environment" pick macOS. Copy the command that starts with `sudo cloudflared service install` and run it on the M1. It asks for the `m1` password.
-5. Back in the browser, press Next. Under Public hostnames fill Subdomain `postiz`, Domain `alfredonader.com`, Type `HTTP`, URL `localhost:4007`. Press Save tunnel.
-6. The tunnel list now shows `postiz` as Healthy.
-
-**Tailscale Funnel**
-
-1. Open https://login.tailscale.com/admin/acls/file and add this block inside the policy, next to the other top-level keys, then press Save.
-
-   ```json
-   "nodeAttrs": [
-     {"target": ["autogroup:member"], "attr": ["funnel"]}
-   ]
-   ```
-
-   If your policy already has a `nodeAttrs` list, add only the object inside it.
-
-2. On the M1, start Funnel and read the address it prints.
-
-   ```sh
-   /Applications/Tailscale.app/Contents/MacOS/Tailscale funnel --bg 4007
-   /Applications/Tailscale.app/Contents/MacOS/Tailscale funnel status
-   ```
+4. Keep a copy of `.env` in your password manager. It holds every secret, and a move needs it.
 
 ### Start Postiz and create Mauricio's account
 
-1. On the M1, in `~/mns/infra/postiz`, start everything.
+1. On the host, in `~/mns/infra/postiz`, start everything.
 
    ```sh
    docker compose up -d
@@ -121,8 +117,9 @@ Do only the option you picked.
 
    The first start downloads about 2 GB and takes several minutes. When the log stops moving, press Control+C. That only stops the log, not Postiz.
 
-2. Open `POSTIZ_ADDRESS` in a browser. Press Sign up and create the account with Mauricio's email and a password he keeps.
-3. Close sign-ups so nobody else can join. On the M1, run `nano .env`, change `DISABLE_REGISTRATION=false` to `DISABLE_REGISTRATION=true`, save, and restart.
+2. Open https://one.dash.cloudflare.com, then Networks, then Tunnels. The `postiz` tunnel shows as Healthy.
+3. Open `POSTIZ_ADDRESS` in a browser. Press Sign up and create the account with Mauricio's email and a password he keeps.
+4. Close sign-ups so nobody else can join. Run `nano .env`, change `DISABLE_REGISTRATION=false` to `DISABLE_REGISTRATION=true`, save, and restart.
 
    ```sh
    docker compose up -d
@@ -130,7 +127,7 @@ Do only the option you picked.
 
 ### Make the developer apps
 
-Each network needs a free developer app so that Postiz can sign in to Mauricio's account. Each app gives two keys. Paste them into `.env` on the M1 as you go, and run `docker compose up -d` once at the end.
+Each network needs a free developer app so that Postiz can sign in to Mauricio's account. Each app gives two keys. Paste them into `.env` on the host as you go, and run `docker compose up -d` once at the end.
 
 Every app asks for a redirect or callback URL. Use `POSTIZ_ADDRESS/integrations/social/` followed by the name in the list below, for example `https://postiz.alfredonader.com/integrations/social/facebook`.
 
@@ -148,7 +145,7 @@ Mauricio's Instagram must be a professional account (Creator or Business) linked
    ```
 
 4. Add the product "Instagram" too (the one that says "API setup with Facebook login").
-5. Open App settings, then Basic. Copy App ID and App secret into `.env` on the M1.
+5. Open App settings, then Basic. Copy App ID and App secret into `.env`.
 
    ```
    FACEBOOK_APP_ID=<App ID>
@@ -196,7 +193,7 @@ X charges for most API use. Open https://developer.x.com and check the current p
 
 **Load the keys**
 
-On the M1, in `~/mns/infra/postiz`, run this once all the keys are in `.env`.
+On the host, in `~/mns/infra/postiz`, run this once all the keys are in `.env`. Then save the new `.env` in your password manager again.
 
 ```sh
 docker compose up -d
@@ -210,7 +207,7 @@ docker compose up -d
 
 ### Connect the site to Postiz
 
-1. Make one more secret on the M4 and keep it.
+1. Make one more secret on your own computer and keep it.
 
    ```sh
    openssl rand -hex 32
@@ -247,11 +244,60 @@ docker compose up -d
 2. Within a few seconds, open the Postiz calendar. Every connected channel shows a draft for that date.
 3. Delete the test date in the Studio and the drafts in Postiz.
 
-If no draft appears, open the webhook in Sanity and read its delivery log. The site answers 401 when the secret in Sanity and Vercel differ, 503 when a Vercel value is missing, and 502 with Postiz's own error when Postiz refused the drafts or could not be reached, for example because the M1 was off or OrbStack was not running.
+If no draft appears, open the webhook in Sanity and read its delivery log. The site answers 401 when the secret in Sanity and Vercel differ, 503 when a Vercel value is missing, and 502 with Postiz's own error when Postiz refused the drafts or could not be reached, for example because the host was off.
+
+## Move to another host
+
+A move copies the database and the pictures, then starts the same folder on the new host. The address, the API key and every developer app stay the same, so nothing changes in Vercel, Sanity or the networks. Do it when Mauricio has no post scheduled for the next hour, because scheduled jobs that are already waiting stay on the old host.
+
+1. Get the new host ready with "Get a host with Docker".
+2. On the new host, get the files, then put the saved `.env` from your password manager in `~/mns/infra/postiz/.env`.
+
+   ```sh
+   git clone https://github.com/Freddy-Nader/mns.git ~/mns
+   cd ~/mns/infra/postiz
+   nano .env
+   ```
+
+3. On the old host, in `~/mns/infra/postiz`, stop Postiz and the tunnel, then export the database and the pictures.
+
+   ```sh
+   docker compose stop postiz cloudflared
+   docker compose exec -T postiz-postgres pg_dump -U postiz postiz > postiz.sql
+   docker run --rm -v postiz_postiz-uploads:/uploads -v "$PWD":/backup alpine tar czf /backup/uploads.tgz -C /uploads .
+   ```
+
+4. Copy the two files to the new host. Run this on the old host, with the new host's ssh name in place of `NEWHOST`.
+
+   ```sh
+   scp postiz.sql uploads.tgz NEWHOST:~/mns/infra/postiz/
+   ```
+
+5. On the new host, in `~/mns/infra/postiz`, start the database, load both files, then start everything.
+
+   ```sh
+   docker compose up -d postiz-postgres
+   docker compose exec -T postiz-postgres psql -U postiz postiz < postiz.sql
+   docker run --rm -v postiz_postiz-uploads:/uploads -v "$PWD":/backup alpine tar xzf /backup/uploads.tgz -C /uploads
+   docker compose up -d
+   ```
+
+   If `psql` says the database is still starting, wait ten seconds and run that line again.
+
+6. Open `POSTIZ_ADDRESS`, sign in as Mauricio, and check that his channels and drafts are there. Then do "Check it".
+7. On the old host, in `~/mns/infra/postiz`, remove the old copy.
+
+   ```sh
+   docker compose down
+   rm postiz.sql uploads.tgz
+   ```
+
+   Run `docker compose down -v` instead only once you are sure the new host works, because `-v` deletes the old data for good.
 
 ## Not done yet
 
 - Drafts only come from new dates. New scores and programmes do not make drafts yet.
 - Postiz has an AI writer, but it needs an OpenAI key, so it is left off.
-- When the M1 is off, the webhook fails and that date gets no drafts. Sanity retries a failed delivery for a while. If the M1 stays off longer, write that date's posts in Postiz by hand.
-- The M1 plan in the kb runs public services as the separate `sites` user. These steps run Postiz as `m1` to keep the first setup simple.
+- When the host is off, the webhook fails and that date gets no drafts. Sanity retries a failed delivery for a while. If the host stays off longer, write that date's posts in Postiz by hand.
+- There is no automatic backup yet. Until there is, run the export in step 3 of "Move to another host" now and then and keep the two files somewhere safe.
+- When Postiz moves to the M1, the M1 plan in the kb runs public services as the separate `sites` user, so clone the repo in that user's home there.
