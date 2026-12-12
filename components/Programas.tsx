@@ -19,6 +19,8 @@ export async function Programas({ lang, as: H = "h2" }: { lang: Locale; as?: "h1
   const featured = programas.find((x) => x.slug === programaDestacado)!;
   const rest = programas.filter((x) => x !== featured);
   const year = today().slice(0, 4);
+  // From January 1 the new year may have no dates yet; "0 en 2027" would read as empty.
+  const featuredCount = datesInYear(fechas, featured.slug, year);
   const next = upcoming(fechas)
     .filter((f) => f.programa === featured.slug)
     .slice(0, 3);
@@ -37,7 +39,7 @@ export async function Programas({ lang, as: H = "h2" }: { lang: Locale; as?: "h1
 
         <div className={styles.wall}>
           <article className={`${styles.poster} ${styles.featured} ${styles.ink} on-dark`}>
-            <p className="label">{fill(p.featured, { n: datesInYear(fechas, featured.slug, year), year })}</p>
+            <p className="label">{featuredCount > 0 ? fill(p.featured, { n: featuredCount, year }) : p.featuredPlain}</p>
             <h3 className={styles.featuredName}>{tx(featured.nombre, lang)}</h3>
             {featured.subtitulo && <p className={styles.sub}>{tx(featured.subtitulo, lang)}</p>}
             <p className={styles.desc}>{featured.descripcion[lang]}</p>
@@ -56,7 +58,7 @@ export async function Programas({ lang, as: H = "h2" }: { lang: Locale; as?: "h1
               </div>
             )}
             <div className={styles.foot}>
-              <p className={styles.works}>{featured.obras.join(" · ")}</p>
+              <p className={styles.works}>{featured.obras.join("\u00a0· ")}</p>
               <a className="btn" href={request(featured)}>
                 {p.request}
               </a>
@@ -72,9 +74,9 @@ export async function Programas({ lang, as: H = "h2" }: { lang: Locale; as?: "h1
               <h3 className={styles.name}>
                 <Nombre programa={x} lang={lang} />
               </h3>
-              <p className={styles.sub}>{x.subtitulo ? tx(x.subtitulo, lang) : x.descripcion[lang]}</p>
+              <p className={styles.sub}>{x.descripcion[lang]}</p>
               <div className={styles.foot}>
-                {x.obras.length > 0 && <p className={styles.works}>{x.obras.join(" · ")}</p>}
+                {x.obras.length > 0 && <p className={styles.works}>{x.obras.join("\u00a0· ")}</p>}
                 <a className="arrow" href={request(x)}>
                   {p.requestShort}
                 </a>
