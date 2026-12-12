@@ -18,8 +18,7 @@ export async function Fechas({ lang }: { lang: Locale }) {
     <section id="fechas" className="section wrap">
       <div className="section-head">
         <h2 className="display">{d.title}</h2>
-        {/* Only worth saying when some dates are left for /fechas. */}
-        {all.length > fechas.length && <p>{fill(d.resumen, { n: fechas.length, total: all.length })}</p>}
+        {fechas.length > 0 && <p>{fill(d.resumen, { n: fechas.length, total: all.length })}</p>}
       </div>
       <Listing months={groupByMonth(fechas)} lang={lang} />
       <div className={styles.foot}>

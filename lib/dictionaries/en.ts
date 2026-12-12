@@ -160,7 +160,6 @@ export const en: Dictionary = {
     title: "Programmes",
     intro: "Complete concerts with a name and a fixed repertoire, ready for your season.",
     featured: "The programme with the most dates · {n} in {year}",
-    featuredPlain: "Featured programme",
     upcoming: "Upcoming dates for this programme",
     request: "Request this programme",
     requestShort: "Request",
