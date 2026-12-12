@@ -29,7 +29,7 @@ Postiz needs at least 2 CPUs, 2 GB of memory and 20 GB of disk, and recommends 4
 | Host | Cost | Fit |
 | --- | --- | --- |
 | The M1, later | Free | Waits for the Dash plan for the M1. Moving there later is the "Move to another host" section below. |
-| Oracle Cloud Always Free, ARM | Free | 2 CPUs and 12 GB of memory with 200 GB of disk, which is more than enough (https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm). Sign-up needs a credit card to check identity, and free ARM capacity is sometimes sold out in a region. |
+| Oracle Cloud Always Free, ARM | Free | Up to 2 CPUs and 12 GB of memory with 200 GB of disk, which is more than enough (https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm). Sign-up needs a card to check identity, free ARM capacity is sometimes sold out in a region, and Oracle takes back a free server that stays idle for 7 days. Steps in "Make the Oracle server". |
 | Hetzner Cloud CX33 or CAX21 | About 9 to 11 euros a month | 4 CPUs and 8 GB. The plan page showed every plan as unavailable on 2026-12-11, so check https://www.hetzner.com/cloud/cost-optimized first. |
 | Railway | Paid by use | It has a Postiz template with Temporal, but it does not use this Compose file, so it does not move the same way. |
 
@@ -42,6 +42,8 @@ Freddy does every step below by hand. Allow about two hours, most of it in the d
 "The host" means the machine that runs Postiz. Run the host commands in a shell on it, for example over `ssh`.
 
 ### Get a host with Docker
+
+If the host is Oracle Cloud, skip this section and do "Make the Oracle server" below instead, because it already installs Docker.
 
 1. Get the host from the "Where to run it" table and open a shell on it.
 2. Check if Docker is there.
@@ -60,6 +62,88 @@ Freddy does every step below by hand. Allow about two hours, most of it in the d
    Then log out and back in. On a Mac, install OrbStack instead with `brew install --cask orbstack`, open it once with `open -a OrbStack`, and turn on "Start at login" in its Settings.
 
 4. Run `docker compose version` again. It prints a version number.
+
+### Make the Oracle server
+
+This makes the free Oracle Cloud server that runs Postiz. It takes about 30 minutes when Oracle has free capacity. The server needs no open port, because the tunnel only dials out.
+
+**Create the account**
+
+1. Open https://signup.cloud.oracle.com and sign up with your email. The form asks for your phone and a card. The card only checks your identity, and that step is yours to do.
+2. When it asks for the Home Region, pick Mexico Central (Queretaro) or Mexico Northeast (Monterrey). The free server can only live in the home region, and you can never change it later.
+3. Wait for the email that says the account is ready, then sign in at https://cloud.oracle.com.
+
+**Make an ssh key, if you have none**
+
+On your own computer, check for a key.
+
+```sh
+ls ~/.ssh/id_ed25519.pub
+```
+
+If it says "No such file", make one and press Enter at every question.
+
+```sh
+ssh-keygen -t ed25519
+```
+
+**Create the server**
+
+1. In the Oracle console, open the menu at the top left, then Compute, then Instances, then Create instance.
+2. Name it `postiz`.
+3. Under "Image and shape" press Edit.
+4. Press Change image, pick Canonical Ubuntu, pick version 24.04, and press Select image.
+5. Press Change shape, pick Virtual machine, then Ampere, then tick `VM.Standard.A1.Flex`. Set Number of OCPUs to `2` and Amount of memory to `8` GB. Press Select shape. The label under it must say "Always Free-eligible".
+6. Under Networking leave "Create new virtual cloud network" and "Create new public subnet" as they are, and check that "Assign a public IPv4 address" is on.
+7. Under "Add SSH keys" pick "Paste public keys". On your own computer run this, copy the one line it prints, and paste it in the box.
+
+   ```sh
+   cat ~/.ssh/id_ed25519.pub
+   ```
+
+8. Under Boot volume tick "Specify a custom boot volume size" and type `100`.
+9. Press Create. After a minute or two the state turns to Running. Copy the "Public IP address" from the instance page.
+
+Why 8 GB and not the full 12. Oracle takes back a free server that looks idle for 7 days, which means its processor, network and memory all stay under 20% of what it has. Postiz needs a few GB, so its memory use stays clearer of that line on 8 GB than on 12. After Postiz has run for a day, run `free -h` on the server and check that the "used" number is above 1.6 GB, which is 20% of 8 GB.
+
+**If Oracle says "Out of host capacity"**
+
+That means Oracle has no free ARM servers left in your region at that moment. Nothing was created and nothing is charged.
+
+1. Wait an hour and press Create again. Free capacity frees up during the day, so it often works within a few tries.
+2. If the shape page shows more than one availability domain, try each one.
+3. If it still fails after a day, try `1` OCPU and `6` GB, which is still enough for Postiz.
+4. Oracle also says that upgrading the account to Pay As You Go gives access to more capacity, and free resources stay free after the upgrade. That puts the card on file for anything above the free limits, so it is a decision for you, not a step.
+
+**Connect and prepare it**
+
+1. On your own computer, connect with the address you copied. Type `yes` the first time it asks.
+
+   ```sh
+   ssh ubuntu@PUBLIC_IP
+   ```
+
+2. On the server, install Docker and let the `ubuntu` user run it.
+
+   ```sh
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo usermod -aG docker ubuntu
+   exit
+   ```
+
+3. Connect again with the same `ssh` command and check it.
+
+   ```sh
+   docker compose version
+   ```
+
+   It prints a version number, so the server is ready. Go on with "Make the tunnel".
+
+4. Optional, so you can type `ssh postiz` from now on. On your own computer run this, with the real address.
+
+   ```sh
+   printf 'Host postiz\n  HostName PUBLIC_IP\n  User ubuntu\n' >> ~/.ssh/config
+   ```
 
 ### Make the tunnel
 
