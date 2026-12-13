@@ -28,6 +28,7 @@ Postiz needs at least 2 CPUs, 2 GB of memory and 20 GB of disk, and recommends 4
 
 | Host | Cost | Fit |
 | --- | --- | --- |
+| The shared Oracle server with Coolify (current plan, Dec 12) | Free | The same Oracle server as the websiter backend, at 2 CPUs and 12 GB, made with the websiter guide `docs/deploy/coolify.md` in https://github.com/Freddy-Nader/websiter/pull/36. Steps in "Run Postiz on the shared Coolify server". |
 | The M1, later | Free | Waits for the Dash plan for the M1. Moving there later is the "Move to another host" section below. |
 | Oracle Cloud Always Free, ARM | Free | Up to 2 CPUs and 12 GB of memory with 200 GB of disk, which is more than enough (https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm). Sign-up needs a card to check identity, free ARM capacity is sometimes sold out in a region, and Oracle takes back a free server that stays idle for 7 days. Steps in "Make the Oracle server". |
 | Hetzner Cloud CX33 or CAX21 | About 9 to 11 euros a month | 4 CPUs and 8 GB. The plan page showed every plan as unavailable on 2026-12-11, so check https://www.hetzner.com/cloud/cost-optimized first. |
@@ -40,6 +41,41 @@ Any of these runs the steps below without changes.
 Freddy does every step below by hand. Allow about two hours, most of it in the developer sites of each network. Mauricio has to be next to you for the network sign-ins, because Postiz signs in to his accounts, not yours.
 
 "The host" means the machine that runs Postiz. Run the host commands in a shell on it, for example over `ssh`.
+
+### Run Postiz on the shared Coolify server
+
+Use this section when Postiz shares the Oracle server with the websiter backend. It replaces "Get a host with Docker", "Make the Oracle server", "Make the tunnel" and "Get the files onto the host and fill in the settings". Then go on with "Start Postiz and create Mauricio's account" from its step 3.
+
+The server keeps all 12 GB here, not the 8 GB that "Make the Oracle server" picks, because Postiz and the websiter backend together stay above Oracle's 20% idle line on 12 GB.
+
+The button names in Coolify below come from Coolify's docs at https://coolify.io/docs/knowledge-base/docker/compose and were not checked on a real Coolify screen.
+
+1. Make the server and install Coolify with the websiter guide, up to the point where Coolify's dashboard opens.
+2. In Coolify, open the project, press New Resource, and pick Docker Compose from a public Git repository.
+3. Fill it like this and press Continue.
+
+   | Field | Value |
+   | --- | --- |
+   | Repository URL | `https://github.com/Freddy-Nader/mns` |
+   | Branch | `feat/social-drafts` (`master` once PR 18 is merged) |
+   | Base Directory | `/infra/postiz` |
+   | Docker Compose Location | `/docker-compose.yml` |
+
+4. Open Environment Variables. Coolify lists every variable from the file. Make two secrets on your own computer by running `openssl rand -hex 32` twice, then set these and leave the rest empty for now.
+
+   | Variable | Value |
+   | --- | --- |
+   | `MAIN_URL` | `POSTIZ_ADDRESS` |
+   | `FRONTEND_URL` | `POSTIZ_ADDRESS` |
+   | `NEXT_PUBLIC_BACKEND_URL` | `POSTIZ_ADDRESS/api` |
+   | `JWT_SECRET` | first secret |
+   | `POSTGRES_PASSWORD` | second secret |
+
+5. Make Postiz reachable at `POSTIZ_ADDRESS` the same way the websiter guide makes the backend reachable. If that guide uses Coolify's own domains, set the domain of the `postiz` service to `POSTIZ_ADDRESS` with `:5000` at the end, for example `https://postiz.alfredonader.com:5000`, and delete the `cloudflared` service from the resource. If it uses a Cloudflare tunnel, add a public hostname `postiz` on that tunnel pointing to `http://postiz:5000`, and also delete the `cloudflared` service.
+6. Press Deploy and wait until every service shows as running.
+7. Keep a copy of the variables in your password manager, because a move needs them.
+
+Later steps in this file say "paste into `.env`" and "run `docker compose up -d`". On Coolify that means paste into the resource's Environment Variables and press Redeploy.
 
 ### Get a host with Docker
 
