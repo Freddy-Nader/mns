@@ -159,6 +159,7 @@ export const es = {
     title: "Programas",
     intro: "Conciertos completos, con nombre y repertorio definidos, listos para tu temporada.",
     featured: "El programa con más fechas · {n} en {year}",
+    featuredPlain: "Programa destacado",
     upcoming: "Próximas fechas de este programa",
     request: "Solicitar este programa",
     requestShort: "Solicitar",
@@ -188,7 +189,7 @@ export const es = {
     label: "Sobre Mauricio Nader",
     paragraphs: [
       "Empezó a tocar a los nueve años y a los diecinueve debutó como solista con la Orquesta Sinfónica Nacional en el Palacio de Bellas Artes. Estudió en el Conservatorio Nacional, en Houston y en Eastman, donde recibió por unanimidad el Performer’s Certificate.",
-      "Hoy es concertista de Bellas Artes con el rango de concertino. Ha tocado en veintidós países, grabado más de treinta discos y estrenado en México los Makrokosmos de George Crumb. Da clases particulares, imparte masterclases y escribe arreglos por encargo.",
+      "Hoy es concertista de Bellas Artes con el rango de concertino. Ha tocado en veintidós países, grabado más de treinta discos y estrenado en México los Makrokosmos de George Crumb. Da clases particulares, imparte masterclasses y escribe arreglos por encargo.",
     ],
     cta: "Leer la biografía completa",
     photoA: "Mauricio Nader de perfil, tocando un piano de cola ante el público.",
