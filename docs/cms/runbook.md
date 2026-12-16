@@ -29,6 +29,10 @@ Create it at https://www.sanity.io/manage under API, then Webhooks, with these s
 
 If a publish does not show on the site, check the webhook's delivery log first. Even then the pages refresh by themselves within an hour, because the content fetch revalidates every 3600 seconds.
 
+## Social drafts webhook
+
+A second Sanity webhook sends each new date to `/api/social-drafts`, which puts ready-to-edit posts in Postiz. Its settings, env vars and the Postiz install are in `docs/social/postiz.md`.
+
 ## Write token
 
 `SANITY_WRITE_TOKEN` is a Sanity token with write access. For the video sync it lives in the GitHub repo secrets. For one-off local scripts it lives in the operator's file `~/.config/mns/sanity-write-token`, and you load it into a shell variable only for that run. Never commit it.
